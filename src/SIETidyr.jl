@@ -1,6 +1,11 @@
 #may need more fixes with decoder change
 
-function tidySIE(sieData::Dict)
+function tidySIE(chV::Vector{SomatSIE.AbstractChannel})
+     ##-------------------------------------------------
+    @error "Function not implemented for SIEParser changes"
+    return nothing
+    ##----------------------------------------------------
+
     sieFrame = DataFrame("Channel" => [], "Data" => [], "Time" => [], "Units" => [], "SR" => [])
     for key in keys(sieData)
         Data = Vector{Float64}(sieData[key]["v1"])

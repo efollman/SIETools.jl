@@ -1,33 +1,65 @@
 #Needs fixing with decoder change/tag changes
 
-function CHInfo(sieData::Dict)
-    keyList::Vector{String} = []
-    idList::Vector{UInt} = []
-    
-    for key in keys(sieData)
-        push!(keyList,key)
-        push!(idList, sieData[key]["id"])
-    end
+function CHInfo(chV::Vector{SomatSIE.AbstractChannel})
 
-    df = DataFrame(id = sort(idList), name = "", description = "", units = "", sr = NaN, datatype = "", sampleN = NaN, filtfreq = NaN, filttype = "", label = "", range = (NaN,NaN), timelabel = "", timeunits = "", eunits = "", erange = (NaN,NaN))
+    @warn "untested"
 
-    permList::Vector{UInt} = sortperm(idList)
+    df = DataFrame(
+        id = Real[],
+        name = String[],
+        description = String[],
+        units = String[],
+        sr = Real[],
+        datatype = String[],
+        sampleN = Real[],
+        filtfreq = Real[],
+        filttype = String[],
+        label = String[],
+        range = Tuple{<:Real,<:Real}[],
+        timelabel = String[],
+        timeunits = String[],
+        eunits = String[],
+        erange = Tuple{<:Real,<:Real}[],
+        )
 
-    for i in 1:nrow(df)
-        df[i,"name"] = keyList[permList[i]]
-        df[i,"description"] = sieData[keyList[permList[i]]]["description"]
-        df[i,"units"] = sieData[keyList[permList[i]]]["units"]
-        df[i,"sr"] = sieData[keyList[permList[i]]]["sr"]
-        df[i,"datatype"] = string(sieData[keyList[permList[i]]]["datatype"])
-        df[i,"sampleN"] = sieData[keyList[permList[i]]]["sampleN"]
-        df[i,"filtfreq"] = sieData[keyList[permList[i]]]["filtfreq"]
-        df[i,"filttype"] = sieData[keyList[permList[i]]]["filttype"]
-        df[i,"label"] = sieData[keyList[permList[i]]]["label"]
-        df[i,"range"] = sieData[keyList[permList[i]]]["range"]
-        df[i,"timelabel"] = sieData[keyList[permList[i]]]["timelabel"]
-        df[i,"timeunits"] = sieData[keyList[permList[i]]]["timeunits"]
-        df[i,"eunits"] = sieData[keyList[permList[i]]]["eunits"]
-        df[i,"erange"] = sieData[keyList[permList[i]]]["erange"]
+    for ch in chV
+        id = ch.id
+        name = ch.name
+        description = try ch.tags["core:description"] catch e "" end
+        units = try ch.dims[2].tags["core:units"] catch e "" end
+        sr = ch.sr
+        datatype = try ch.tags["data_type"] catch e "" end
+        sampleN = length(ch.dims[1])
+        filtfreq = try ch.tags["somat:digital_filter_attenuation_frequency"] catch e NaN end
+        filttype = try ch.tags["somat:digital_filter_type"] catch e "" end
+        label = try ch.dims[2].tags["core:label"] catch e "" end
+        rangemin = try ch.tags["somat:physical_range_min"] catch e NaN end
+        rangemax = try ch.tags["somat:physical_range_max"] catch e NaN end
+        range = (rangemin,rangemax)
+        timelabel = try ch.dims[1].tags["core:label"] catch e "" end
+        timeunits = try ch.dims[1].tags["core:units"] catch e "" end
+        eunits = try ch.tags["somat:output_units"] catch e "" end
+        erangemin = try ch.tags["somat:electrical_range_min"] catch e "" end
+        erangemax = try ch.tags["somat:electrical_range_max"] catch e "" end
+        erange = (erangemin,erangemax)
+
+        push!(df, (
+            id = id,
+            name = name,
+            description = description,
+            units = units,
+            sr = sr,
+            datatype = datatype,
+            sampleN = sampleN,
+            filtfreq = filtfreq,
+            filttype = filttype,
+            label = label,
+            range = range,
+            timelabel = timelabel,
+            timeunits = timeunits,
+            eunits = eunits,
+            erange = erange,
+            ))
     end
 
     return df

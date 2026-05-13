@@ -2,6 +2,10 @@
 may need more fixes with tag/decoder changes
 =#
 function markExtract(sieData::Dict, markKey::String; onlyLargest::Bool = true)
+    ##-------------------------------------------------
+    @error "Function not implemented for SIEParser changes"
+    return nothing
+    ##----------------------------------------------------
     if onlyLargest == false
         @error "onlyLargest = false is not yet supported"
     end
@@ -31,6 +35,10 @@ end
 
 
 function markerIndex(mData,mSR)
+    ##-------------------------------------------------
+    @error "Function not implemented for SIEParser changes"
+    return nothing
+    ##----------------------------------------------------
     indexDict::Dict{Int, Vector{Tuple{Int,Int}}} = Dict()
     N::UInt = length(mData)
     let

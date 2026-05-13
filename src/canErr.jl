@@ -1,6 +1,10 @@
-function canErrFindr(sieCH::Dict)
-    CANID,CANFrame = niceCan(Vector{Vector{UInt8}}(sieCH["v1"]))
-    t = sieCH["v0"]
+function canErrFindr(sieCH::SomatSIE.AbstractChannel)
+    if !hastag(sieCH.tags,"data_type") || sieCH.tags["data_type"] != "message_can"
+        @error "Channel needs to be CAN channel"
+        return nothing
+    end
+    CANID,CANFrame = niceCan(Vector{Vector{UInt8}}(sieCH.dims[2]))
+    t = Vector{Float64}(sieCH.dims[1])
     t, CANID, CANFrame = CANErrFilt(t,CANID,CANFrame)
 
     pl, plID, t = CANErrPayloads(t,CANID,CANFrame)

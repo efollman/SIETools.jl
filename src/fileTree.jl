@@ -68,7 +68,12 @@ function isJLD2(filei::String)
     return false
 end
 
+
 function basicChartTree(SIEDIR::String,PlotDIR::String)
+    ##-------------------------------------------------
+    @error "Function not implemented for SIEParser changes"
+    return nothing
+    ##----------------------------------------------------
     function taskFun(filepath::String,filename::String,savepath::String,relString::String)
         filenamei::String = replace(filename,".sie" => "");
         sieData::Dict{Any,Any} = parseSIE(joinpath(filepath,filenamei*".sie"));
@@ -86,7 +91,10 @@ end
 
 #Errors on raw data VoV UInt8
 function dictToHDF5(filepath::String,dict::Dict)
-
+    ##-------------------------------------------------
+    @error "Function not implemented for SIEParser changes"
+    return nothing
+    ##----------------------------------------------------
 
     function write_dict(groupname, dict::Dict, fid)
         if !isempty(groupname)
@@ -133,6 +141,10 @@ function dictToHDF5(filepath::String,dict::Dict)
 end
 
 function SIETreeToHDF5(SIEPath::String,HDF5Path::String)
+    ##-------------------------------------------------
+    @error "Function not implemented for SIEParser changes"
+    return nothing
+    ##----------------------------------------------------
     function SIEtoHDF5Task(root,filei,outpath,relString)
         outfile = replace(filei,".sie" => ".h5");
         if !isdir(joinpath(outpath,relString))
@@ -145,6 +157,10 @@ function SIETreeToHDF5(SIEPath::String,HDF5Path::String)
 end
 
 function SIETreeToJLD2(SIEPath::String,JLD2Path::String)
+    ##-------------------------------------------------
+    @error "Function not implemented for SIEParser changes"
+    return nothing
+    ##----------------------------------------------------
     function SIEtoJLD2Task(root,filei,outpath,relString)
         outfile = replace(filei,".sie" => ".jld2");
         if !isdir(joinpath(outpath,relString))
