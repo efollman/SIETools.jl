@@ -3,7 +3,16 @@ Work in progress script to batch proccess parsed sie data and plot channels, cur
 A lot of things are still hardcoded however, working on fully generalizing
 =#
 
-function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}}; plotRange::Tuple{<:Real, <:Real} = (NaN,NaN), DSthreshold::Integer = 10000, rowSize::Tuple{<:Integer,<:Integer} = (1000,300), heightRatio::Vector{<:Real} = Vector{Float64}([]), cycleColor::Bool = true, table::DataFrame = DataFrame(), tablePos::Real = 0)
+function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}};
+    plotRange::Tuple{<:Real, <:Real} = (NaN,NaN),
+    DSthreshold::Integer = 10000,
+    rowSize::Tuple{<:Integer,<:Integer} = (1000,300),
+    heightRatio::Vector{<:Real} = Vector{Float64}([]),
+    cycleColor::Bool = true,
+    table::DataFrame = DataFrame(),
+    tablePos::Real = 0,
+    )
+
     chVoV::Vector{Vector{SIECh}} = []
     
     if !(chVoVin isa Vector{<:Vector})
@@ -35,7 +44,6 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}}; pl
     plotWidth::UInt = rowSize[1]
     rowHeight::UInt = rowSize[2]
     F = Figure(size = (plotWidth, round(rowHeight*sum(heightRatio))))
-    axV = []
     colori::UInt = 1
     for (chV,ratio,i) in zip(chVoV,heightRatio,1:N)
 
@@ -52,7 +60,7 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}}; pl
 
         axi = Axis(F[Int64(i+tableoff),1];
             #title = name, 
-            #ylabel = units,
+            ylabel = units,
 
             #xticks = WilkinsonTicks(10),
             #yticks = WilkinsonTicks(10),
@@ -82,21 +90,21 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}}; pl
             end
 
             if ch.time.units != "Seconds"
-                @warn "Time units not \"Seconds\" is $(ch.dims[2].tags["core:units"])"
+                @warn "Time units not \"Seconds\" is $(ch.time.units)"
             end
 
-            axi.title = name
+            
+
+            time = ch.time.vec
+            data = ch.data.vec
 
             if plotRange !== (NaN,NaN)
                 lower_bound = plotRange[1]
                 upper_bound = plotRange[2]
                 condition = findall((time .>= lower_bound) .& (time .<= upper_bound))
-                time = time[condition]
-                data = data[condition]
+                time = @view time[condition]
+                data = @view data[condition]
             end
-
-            time = ch.time.vec
-            data = ch.data.vec
 
             time,data = lttb(time,data,DSthreshold);
 
@@ -108,6 +116,8 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}}; pl
             colori += 1
 
         end
+
+        axi.title = name
 
         if i == N
             axi.xlabel = ("Time (Seconds)") # change to pull from tags in case it isnt seconds some day
@@ -122,6 +132,11 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}}; pl
         axi.yticks = LinearTicks(10)
         axi.xticks = LinearTicks(20)
 
+        if i != N
+            axi.xticksvisible = false
+            axi.xticklabelsvisible = false
+        end
+
     end
 
     if tablePos != 0
@@ -129,6 +144,16 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}}; pl
         hidedecorations!(axt)
         render_table(axt,table)
         
+    end
+
+    #Bodgin for ylabel alignment
+    axV = [c for c in F.content if c isa Axis]
+    for ax in axV
+        reset_limits!(ax)
+    end
+    yspace = maximum(tight_yticklabel_spacing!, axV)
+    for ax in axV
+        ax.yticklabelspace = yspace
     end
 
     rowgap!(F.layout,5)
