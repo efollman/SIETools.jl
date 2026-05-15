@@ -1,9 +1,6 @@
 #Needs fixing with decoder change/tag changes
 
-function CHInfo(chV::Vector{SomatSIE.AbstractChannel})
-
-    @warn "untested"
-
+function CHInfo(chV::Vector{SIECh})
     df = DataFrame(
         id = Real[],
         name = String[],
@@ -23,41 +20,25 @@ function CHInfo(chV::Vector{SomatSIE.AbstractChannel})
         )
 
     for ch in chV
-        id = ch.id
-        name = ch.name
-        description = try ch.tags["core:description"] catch e "" end
-        units = try ch.dims[2].tags["core:units"] catch e "" end
-        sr = ch.sr
-        datatype = try ch.tags["data_type"] catch e "" end
         sampleN = length(ch.dims[1])
-        filtfreq = try ch.tags["somat:digital_filter_attenuation_frequency"] catch e NaN end
-        filttype = try ch.tags["somat:digital_filter_type"] catch e "" end
-        label = try ch.dims[2].tags["core:label"] catch e "" end
-        rangemin = try ch.tags["somat:physical_range_min"] catch e NaN end
-        rangemax = try ch.tags["somat:physical_range_max"] catch e NaN end
-        range = (rangemin,rangemax)
-        timelabel = try ch.dims[1].tags["core:label"] catch e "" end
-        timeunits = try ch.dims[1].tags["core:units"] catch e "" end
-        eunits = try ch.tags["somat:output_units"] catch e "" end
-        erangemin = try ch.tags["somat:electrical_range_min"] catch e "" end
-        erangemax = try ch.tags["somat:electrical_range_max"] catch e "" end
-        erange = (erangemin,erangemax)
+        range = (ch.rangemin,ch.rangemax)
+        erange = (ch.erangemin,ch.erangemax)
 
         push!(df, (
-            id = id,
-            name = name,
-            description = description,
-            units = units,
-            sr = sr,
-            datatype = datatype,
+            id = ch.id,
+            name = ch.name,
+            description = ch.description,
+            units = ch.dims[2].units,
+            sr = ch.sr,
+            datatype = ch.datatype,
             sampleN = sampleN,
-            filtfreq = filtfreq,
-            filttype = filttype,
-            label = label,
+            filtfreq = ch.filtfreq,
+            filttype = ch.filttype,
+            label = ch.dims[2].label,
             range = range,
-            timelabel = timelabel,
-            timeunits = timeunits,
-            eunits = eunits,
+            timelabel = ch.dims[1].label,
+            timeunits = ch.dims[1].units,
+            eunits = ch.eunits,
             erange = erange,
             ))
     end

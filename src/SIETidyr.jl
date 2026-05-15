@@ -1,6 +1,6 @@
 #may need more fixes with decoder change
 
-function tidySIE(chV::Vector{SomatSIE.AbstractChannel})
+function tidySIE(chV::Vector{SIECh})
      ##-------------------------------------------------
     @error "Function not implemented for SIEParser changes"
     return nothing

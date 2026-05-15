@@ -1,4 +1,4 @@
-function gaussian_filter(data::Vector, k::Real)::Vector{Float32}
+function gaussian_filter(data::Vector, k::Real)::Vector{Float64}
     k = Int(round(k))
     if length(data) < k
         @warn "window larger than dataset"
@@ -7,11 +7,11 @@ function gaussian_filter(data::Vector, k::Real)::Vector{Float32}
     sig = k/(3*2) #3 standard deviations from center value to edge
     k2::Int = ceil(k/2)
     x = LinRange(-k2,k2,2*k2)
-    gx::Vector{Float32} = (1/sqrt(2*pi*sig)).*ℯ.^((-x.^2)./(2*sig^2))
+    gx::Vector{Float64} = (1/sqrt(2*pi*sig)).*ℯ.^((-x.^2)./(2*sig^2))
     gx = gx .* 1/sum(gx) #normalize
 
     steprange = (k2):round(k/10):(length(data)-k2)
-    outdata::Vector{Float32} = fill(Float32(0),length(steprange))
+    outdata::Vector{Float64} = fill(Float64(0),length(steprange))
 
     for i = 1:length(steprange)
         j = steprange[i]
@@ -27,7 +27,7 @@ function modZ_filter(data::Vector,window::Real)
     m::Float64 = typemin(Float64)
     currSum::Float64 = 0
     currDiv::Float64 = 0
-    outdata::Vector{Float32} = []
+    outdata::Vector{Float64} = []
     for i = 1:Int(round(window/10)):(length(data)-window)
         datawindow = @view data[i:i+window]
 
@@ -86,7 +86,7 @@ function median_filter(data::Vector, k::Real)
         return 0
     end
     k2::Int = ceil(k/2)
-    outdata::Vector{Float32} = []
+    outdata::Vector{Float64} = []
 
     for i = (k2):(length(data)-k2)
         push!(outdata,median(data[Int(i-k2+1):Int(i+k2)]))

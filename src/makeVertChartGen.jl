@@ -3,12 +3,12 @@ Work in progress script to batch proccess parsed sie data and plot channels, cur
 A lot of things are still hardcoded however, working on fully generalizing
 =#
 
-function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.AbstractChannel}},Vector{<:SomatSIE.AbstractChannel}}; plotRange::Tuple{<:Real, <:Real} = (NaN,NaN), DSthreshold::Integer = 10000, rowSize::Tuple{<:Integer,<:Integer} = (1000,300), heightRatio::Vector{<:Real} = Vector{Float64}([]), cycleColor::Bool = true, table::DataFrame = DataFrame(), tablePos::Real = 0)
-    chVoV::Vector{Vector{SomatSIE.AbstractChannel}} = []
+function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}}; plotRange::Tuple{<:Real, <:Real} = (NaN,NaN), DSthreshold::Integer = 10000, rowSize::Tuple{<:Integer,<:Integer} = (1000,300), heightRatio::Vector{<:Real} = Vector{Float64}([]), cycleColor::Bool = true, table::DataFrame = DataFrame(), tablePos::Real = 0)
+    chVoV::Vector{Vector{SIECh}} = []
     
     if !(chVoVin isa Vector{<:Vector})
         for ch in chVoVin
-            push!(chVoV,Vector{SomatSIE.AbstractChannel}([ch]))
+            push!(chVoV,Vector{SIECh}([ch]))
         end
     else
         chVoV = chVoVin
@@ -42,9 +42,7 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.AbstractChannel}},V
         units::String = ""
         name::String = ""
 
-        if haskey(chV[1].dims[2].tags, "core:units")
-            units = chV[1].dims[2].tags["core:units"]
-        end
+        units = chV[1].data.units
 
         if tablePos != 0 && i >= tablePos
             tableoff = 1
@@ -83,7 +81,7 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.AbstractChannel}},V
                 name = name*", "*"Ch"*string(ch.id)*": "*ch.name
             end
 
-            if ch.dims[1].tags["core:units"] != "Seconds"
+            if ch.time.units != "Seconds"
                 @warn "Time units not \"Seconds\" is $(ch.dims[2].tags["core:units"])"
             end
 
@@ -97,8 +95,8 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.AbstractChannel}},V
                 data = data[condition]
             end
 
-            time = Vector{Float64}(ch.dims[1])
-            data = Vector{Float64}(ch.dims[2])
+            time = ch.time.vec
+            data = ch.data.vec
 
             time,data = lttb(time,data,DSthreshold);
 

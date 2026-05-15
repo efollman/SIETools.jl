@@ -5,8 +5,7 @@ using Statistics
 using DataFrames
 using Colors
 using SomatSIE
-using HDF5
-using JLD2
+using Reexport
 
 mytheme = Theme(
     Axis = (
@@ -27,6 +26,12 @@ set_theme!(mythemeLatex)
 
 CairoMakie.activate!(type = "svg");
 
+global const SIETest = SomatSIE.Test
+global const SIECh = SomatSIE.Channel
+global const SIEDim = SomatSIE.Dimension
+
+@reexport using SomatSIE
+
 
 include("markerExtractor.jl")
 include("printCH.jl")
@@ -39,7 +44,6 @@ include("filters.jl")
 include("fileTree.jl")
 
 
-export parseSIE
 export makeChart
 export markExtract
 export CHInfo
