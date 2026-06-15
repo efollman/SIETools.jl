@@ -1,31 +1,46 @@
-function CHInfo(sieData::Dict)
-    keyList::Vector{String} = []
-    idList::Vector{UInt} = []
-    
-    for key in keys(sieData)
-        push!(keyList,key)
-        push!(idList, sieData[key]["id"])
-    end
+#Needs fixing with decoder change/tag changes
 
-    df = DataFrame(id = sort(idList), name = "", description = "", units = "", sr = NaN, datatype = "", sampleN = NaN, filtfreq = NaN, filttype = "", label = "", range = (NaN,NaN), timelabel = "", timeunits = "", eunits = "", erange = (NaN,NaN))
+function CHInfo(chV::Vector{SIECh})
+    df = DataFrame(
+        id = Real[],
+        name = String[],
+        description = String[],
+        units = String[],
+        sr = Real[],
+        datatype = String[],
+        sampleN = Real[],
+        filtfreq = Real[],
+        filttype = String[],
+        label = String[],
+        range = Tuple{<:Real,<:Real}[],
+        timelabel = String[],
+        timeunits = String[],
+        eunits = String[],
+        erange = Tuple{<:Real,<:Real}[],
+        )
 
-    permList::Vector{UInt} = sortperm(idList)
+    for ch in chV
+        sampleN = length(ch.dims[1])
+        range = (ch.rangemin,ch.rangemax)
+        erange = (ch.erangemin,ch.erangemax)
 
-    for i in 1:nrow(df)
-        df[i,"name"] = keyList[permList[i]]
-        df[i,"description"] = sieData[keyList[permList[i]]]["description"]
-        df[i,"units"] = sieData[keyList[permList[i]]]["units"]
-        df[i,"sr"] = sieData[keyList[permList[i]]]["sr"]
-        df[i,"datatype"] = string(sieData[keyList[permList[i]]]["datatype"])
-        df[i,"sampleN"] = sieData[keyList[permList[i]]]["sampleN"]
-        df[i,"filtfreq"] = sieData[keyList[permList[i]]]["filtfreq"]
-        df[i,"filttype"] = sieData[keyList[permList[i]]]["filttype"]
-        df[i,"label"] = sieData[keyList[permList[i]]]["label"]
-        df[i,"range"] = sieData[keyList[permList[i]]]["range"]
-        df[i,"timelabel"] = sieData[keyList[permList[i]]]["timelabel"]
-        df[i,"timeunits"] = sieData[keyList[permList[i]]]["timeunits"]
-        df[i,"eunits"] = sieData[keyList[permList[i]]]["eunits"]
-        df[i,"erange"] = sieData[keyList[permList[i]]]["erange"]
+        push!(df, (
+            id = ch.id,
+            name = ch.name,
+            description = ch.description,
+            units = ch.dims[2].units,
+            sr = ch.sr,
+            datatype = ch.datatype,
+            sampleN = sampleN,
+            filtfreq = ch.filtfreq,
+            filttype = ch.filttype,
+            label = ch.dims[2].label,
+            range = range,
+            timelabel = ch.dims[1].label,
+            timeunits = ch.dims[1].units,
+            eunits = ch.eunits,
+            erange = erange,
+            ))
     end
 
     return df
