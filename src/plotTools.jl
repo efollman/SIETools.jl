@@ -59,8 +59,7 @@ function lttb(x::Union{LinRange{Float64, Int64},AbstractVector{<:Real}}, y::Abst
         out_x[k] = x[selected_idx]
         out_y[k] = y[selected_idx]
     end
-    out_x_lr::LinRange{Float64, Int64} = LinRange(out_x[1],out_x[end],length(out_x))
-    return out_x_lr, out_y
+    return out_x, out_y
 end
 
 
