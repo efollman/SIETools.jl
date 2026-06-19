@@ -7,6 +7,7 @@ using Colors
 using SomatSIE
 using Reexport
 
+#probably figure out a more elegant way of handling this
 mytheme = Theme(
     Axis = (
         yminorgridvisible = true,
@@ -26,13 +27,6 @@ set_theme!(mythemeLatex)
 
 CairoMakie.activate!(type = "svg");
 
-global const SIETest = SomatSIE.Test
-global const SIECh = SomatSIE.Channel
-global const SIEDim = SomatSIE.Dimension
-
-@reexport using SomatSIE
-
-
 include("markerExtractor.jl")
 include("printCH.jl")
 include("SIETidyr.jl")
@@ -47,7 +41,7 @@ export makeChart
 export markExtract
 export CHInfo
 export moving_mean
-export sustained_max
+export modZ_max
 
 export tidySIE
 
@@ -57,10 +51,5 @@ export gaussian_filter
 
 export doTree
 export isSIE
-export isHDF5
-export isJLD2
-export basicChartTree
-export SIETreeToHDF5
-export SIETreeToJLD2
 
 end

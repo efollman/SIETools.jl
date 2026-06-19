@@ -53,24 +53,3 @@ function isSIE(filei::String)
     end
     return false
 end
-
-
-function basicChartTree(SIEDIR::String,PlotDIR::String)
-    ##-------------------------------------------------
-    @error "Function not implemented for SIEParser changes"
-    return nothing
-    ##----------------------------------------------------
-    function taskFun(filepath::String,filename::String,savepath::String,relString::String)
-        filenamei::String = replace(filename,".sie" => "");
-        sieData::Dict{Any,Any} = parseSIE(joinpath(filepath,filenamei*".sie"));
-
-        fig = makeChart(sieData);
-
-        if !isdir(joinpath(savepath,relString))
-            mkpath(joinpath(savepath,relString))
-        end
-    
-        save(joinpath(savepath,relString, filenamei * ".svg"), fig);
-    end
-    doTree(SIEDIR,PlotDIR,taskFun,isSIE)
-end

@@ -1,4 +1,4 @@
-function tidySIE(chV::Vector{SIECh})
+function tidySIE(chV::Vector{SomatSIE.Channel})
     #UNTESTED
     @warn "not tested with parser changes"
 

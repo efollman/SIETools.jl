@@ -2,7 +2,7 @@
 Function to batch proccess parsed sie data and plot channels, Semi-configurable but mostly optimized for ease of use.
 =#
 
-function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}};
+function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:SomatSIE.Channel}};
     plotRange::Tuple{<:Real, <:Real} = (NaN,NaN),
     DSthreshold::Integer = 10000,
     rowSize::Tuple{<:Integer,<:Integer} = (1000,300),
@@ -12,11 +12,11 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}};
     tablePos::Real = 0,
     )::Makie.Figure
 
-    chVoV::Vector{Vector{SIECh}} = []
+    chVoV::Vector{Vector{SomatSIE.Channel}} = []
     
     if !(chVoVin isa Vector{<:Vector})
         for ch in chVoVin
-            push!(chVoV,Vector{SIECh}([ch]))
+            push!(chVoV,Vector{SomatSIE.Channel}([ch]))
         end
     else
         chVoV = chVoVin

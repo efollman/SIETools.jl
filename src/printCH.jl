@@ -1,4 +1,4 @@
-function CHInfo(chV::Vector{SIECh})
+function CHInfo(chV::Vector{SomatSIE.Channel})
     df = DataFrame(
         id = Real[],
         name = String[],
