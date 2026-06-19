@@ -1,20 +1,16 @@
-#may need more fixes with decoder change
-
 function tidySIE(chV::Vector{SIECh})
-     ##-------------------------------------------------
-    @error "Function not implemented for SIEParser changes"
-    return nothing
-    ##----------------------------------------------------
+    #UNTESTED
+    @warn "not tested with parser changes"
 
     sieFrame = DataFrame("Channel" => [], "Data" => [], "Time" => [], "Units" => [], "SR" => [])
-    for key in keys(sieData)
-        Data = Vector{Float64}(sieData[key]["v1"])
-        Time = Vector{Float64}(collect(sieData[key]["v0"]))
+    for ch in chV
+        Data = ch.data.vec
+        Time = ch.time.vec
         dataL = length(Data)
 
-        Channel = fill(string(sieData[key]["id"]) *". "* string(key),dataL)
-        SR = fill(sieData[key]["tags"]["core:sample_rate"],dataL)
-        Units = fill(sieData[key]["tags"]["dim1"]["units"],dataL)
+        Channel = fill(ch.name,dataL)
+        SR = fill(ch.sr,dataL)
+        Units = fill(ch.units,dataL)
 
         frameAppend = DataFrame("Channel" => Channel, "Data" => Data, "Time" => Time, "Units" => Units, "SR" => SR)
 

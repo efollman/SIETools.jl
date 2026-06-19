@@ -1,3 +1,5 @@
+#J1939 error extracting tools from raw can edaq channel
+
 function canErrFindr(sieCH::SIECh)
     if sieCH.datatype != "message_can"
         @error "Channel needs to be CAN channel"

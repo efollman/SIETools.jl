@@ -1,6 +1,5 @@
 #=
-Work in progress script to batch proccess parsed sie data and plot channels, currently it is semi-configurable through optional paramaters.
-A lot of things are still hardcoded however, working on fully generalizing
+Function to batch proccess parsed sie data and plot channels, Semi-configurable but mostly optimized for ease of use.
 =#
 
 function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}};
@@ -11,7 +10,7 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}};
     cycleColor::Bool = true,
     table::DataFrame = DataFrame(),
     tablePos::Real = 0,
-    )
+    )::Makie.Figure
 
     chVoV::Vector{Vector{SIECh}} = []
     
@@ -158,5 +157,4 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SIECh}},Vector{<:SIECh}};
 
     rowgap!(F.layout,5)
     return F
-    empty!(F)
 end

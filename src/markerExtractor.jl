@@ -1,44 +1,57 @@
-#=
-may need more fixes with tag/decoder changes
-=#
-function markExtract(sieData::Dict, markKey::String; onlyLargest::Bool = true)
-    ##-------------------------------------------------
-    @error "Function not implemented for SIEParser changes"
-    return nothing
-    ##----------------------------------------------------
+function markExtract(dataChV::Union{Vector{SomatSIE.Channel},SomatSIE.Channel}, markCh::SomatSIE.Channel; onlyLargest::Bool = true)
+    #UNTESTED
+    @warn "mark extract untested with parser changes"
     if onlyLargest == false
         @error "onlyLargest = false is not yet supported"
     end
-    mData::Vector{<:Real} = sieData[markKey]["v1"]
-    mSR::Float64 = sieData[markKey]["tags"]["core:sample_rate"]
-    mInd::Dict{UInt,Tuple{Float64,Float64}} = markerIndex(mData,mSR)
 
-    extractedData::Dict{String,Dict{Int,Vector{<:Real}}} = Dict()
-    chST::Float64 = 0
-    
-    for key in keys(sieData)
-        extractedData[key] = Dict()
-        for indKey in keys(mInd)
-            chData = sieData[key]["v1"]
-            chSR = sieData[key]["tags"]["core:sample_rate"]
-            extractedData[key][indKey] = chData[Int(floor(mInd[indKey][1]*chSR)+1):Int(floor(mInd[indKey][2]*chSR)+1)]
-
-        end
+    if typeof(dataCH) == SomatSIE.Channel
+        dataCH = [dataCH]
     end
 
-    return extractedData
+    mData::Vector{<:Real} = markCh.data.vec
+    mSR::Float64 = markCh.sr
+    mInd::Dict{UInt,Tuple{Float64,Float64}} = markerIndex(mData,mSR)
 
+    extractedDataChV::Vector{SomatSIE.Channel} = Vector{SomatSIE.Channel}([])
+    chST::Float64 = 0
+    
+    for ch in dataChV
+        chData = ch.data.vec
+        chSR = ch.sr
+        
+        extractData = []
+        extractTime = []
+        for dim in ch.dims
+            chData = sieData[key]["v1"]
+            chTime = 
+            chSR = sieData[key]["tags"]["core:sample_rate"]
+            extractedData[key][indKey] = 
 
+            extractData = copy(chData[Int(floor(mInd[indKey][1]*chSR)+1):Int(floor(mInd[indKey][2]*chSR)+1)])
+            extractTime = copy(chTime[Int(floor(mInd[indKey][1]*chSR)+1):Int(floor(mInd[indKey][2]*chSR)+1)])
+        end
 
+        newCH = SomatSIE.Channel(
+            copy(ch.name),
+            [
+                SomatSIE.Dimension(extractTime),ch.time.id,copy(ch.time.tags),
+                SomatSIE.Dimension(extractData),ch.time.id,copy(ch.time.tags),
+                ],
+            ch.id,
+            copy(ch.tags)
+        )
+
+        push!(extractedDataChV,newCH)
+
+    end
+
+    return extractedDataChV
 
 end
 
 
 function markerIndex(mData,mSR)
-    ##-------------------------------------------------
-    @error "Function not implemented for SIEParser changes"
-    return nothing
-    ##----------------------------------------------------
     indexDict::Dict{Int, Vector{Tuple{Int,Int}}} = Dict()
     N::UInt = length(mData)
     let

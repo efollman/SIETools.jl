@@ -35,7 +35,6 @@ global const SIEDim = SomatSIE.Dimension
 
 include("markerExtractor.jl")
 include("printCH.jl")
-include("analysisTools.jl")
 include("SIETidyr.jl")
 include("plotTools.jl")
 include("makeVertChartGen.jl")

@@ -1,5 +1,3 @@
-#Needs fixing with decoder change/tag changes
-
 function CHInfo(chV::Vector{SIECh})
     df = DataFrame(
         id = Real[],
