@@ -1,3 +1,4 @@
 # SIETools
 
-[![Build Status](https://github.com/efollman/SIETools.jl/actions/workflows/CI.yml/badge.svg?branch=master)](https://github.com/efollman/SIETools.jl/actions/workflows/CI.yml?query=branch%3Amaster)
+Various tools I find useful when working with Somat SIE files.
+Heavily dependent on my SomatSIE.jl package (still on Github for the time being) to parse file data.
