@@ -117,6 +117,7 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
 
             time,data = lttb(time,data,DSthreshold);
 
+
             lines!(axi, time, data;
                 color = Cycled(colori),
                 label = ch.name,
@@ -138,15 +139,34 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
         end
         linkxaxes!(content(F[1,1]),axi)
 
-        if ratio*rowSize[2] >= 150
-            axi.yticks = LinearTicks(10)
-        end
-        axi.xticks = LinearTicks(20)
-        
+        #if ratio*rowSize[2] >= 150
+        #    axi.yticks = LinearTicks(10)
+        #end
+        #axi.yticks = LinearTicks(round(Int,10*ratio))
+        axi.yticks = WilkinsonTicks(round(Int,ratio*10); k_min = 3, k_max = round(Int,ratio*15),
+            granularity_weight = 1/2, #optimizes for close to k_ideal
+            simplicity_weight = 1/10, #optimizes for nice ranges / step sizes / including 0
+            coverage_weight = 1/10, #optimizes for minimizing white space
+            niceness_weight = 1/8, # optimizes for nice ranges (same as simplicity???)
+        )
+        axi.xticks = WilkinsonTicks(20; k_min = 15, k_max = 25,
+                granularity_weight = 1/2,
+                simplicity_weight = 1/6,
+                coverage_weight = 1,
+                niceness_weight = 1/4,
+            )
 
         if i != N
             axi.xticksvisible = false
             axi.xticklabelsvisible = false
+        else
+            
+            axi.xticklabelrotation = -(2*pi)/8
+
+            #=if timeMax > 120
+                axi.xtickformat = ticks -> ["$(round(Int,(t ÷ 60))):$(round(Int,(t-60*(t ÷ 60))))" for t in ticks]
+            end=# 
+            # fun minute formating idea, ultimately introduces way more problems than its worth rn. should also be an option probably rather than auto-detect.
         end
 
     end
