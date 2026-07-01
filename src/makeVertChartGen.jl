@@ -1,5 +1,7 @@
 #=
 Function to batch proccess parsed sie data and plot channels, Semi-configurable but mostly optimized for ease of use.
+
+This desperately needs a refactor at some point, control flow is kind of a bodged mess in a mega function right now and its not ideal to work on.
 =#
 
 function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:SomatSIE.Channel}};
