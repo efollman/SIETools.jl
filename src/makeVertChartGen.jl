@@ -10,6 +10,7 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
     cycleColor::Bool = true,
     table::DataFrame = DataFrame(),
     tablePos::Real = 0,
+    showChNum = true,
     )::Makie.Figure
 
     chVoV::Vector{Vector{SomatSIE.Channel}} = []
@@ -82,10 +83,17 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
         end
         
         for ch in chV
-            if name == ""
-                name = name*"Ch"*string(ch.id)*": "*ch.name
+
+            if showChNum == true
+                chName = "Ch"*string(ch.id)*": "*ch.name
             else
-                name = name*", "*"Ch"*string(ch.id)*": "*ch.name
+                chName = ch.name
+            end
+
+            if name == ""
+                name = name*chName
+            else
+                name = name*", "*chName
             end
 
             if ch.time.units != "Seconds"
@@ -128,8 +136,11 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
         end
         linkxaxes!(content(F[1,1]),axi)
 
-        axi.yticks = LinearTicks(10)
+        if ratio*rowSize[2] >= 150
+            axi.yticks = LinearTicks(10)
+        end
         axi.xticks = LinearTicks(20)
+        
 
         if i != N
             axi.xticksvisible = false
