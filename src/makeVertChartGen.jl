@@ -5,6 +5,7 @@ This desperately needs a refactor at some point, control flow is kind of a bodge
 =#
 
 function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:SomatSIE.Channel}};
+    title::String = "",
     plotRange::Tuple{<:Real, <:Real} = (NaN,NaN),
     DSthreshold::Integer = 10000,
     rowSize::Tuple{<:Integer,<:Integer} = (1000,300),
@@ -137,6 +138,7 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
             #axislegend(framevisible = false, position = :lt)
             Legend(F[Int64(i),2],axi)
         end
+
         linkxaxes!(content(F[1,1]),axi)
 
         #if ratio*rowSize[2] >= 150
@@ -176,6 +178,10 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
         hidedecorations!(axt)
         render_table(axt,table)
         
+    end
+
+    if title != ""
+        Label(F[0,1], title, fontsize = 18, font = :bold, tellwidth = false)
     end
 
     #Bodgin for ylabel alignment
