@@ -50,6 +50,9 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
     colori::UInt = 1
     for (chV,ratio,i) in zip(chVoV,heightRatio,1:N)
 
+        datamin = Inf
+        datamax = -Inf
+
         units::String = ""
         name::String = ""
 
@@ -118,6 +121,11 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
 
             time,data = lttb(time,data,DSthreshold);
 
+            datamin_t = minimum(filter(!isnan,data))
+            datamax_t = maximum(filter(!isnan,data))
+
+            if datamin_t < datamin datamin = datamin_t end
+            if datamax_t > datamax datamax = datamax_t end
 
             lines!(axi, time, data;
                 color = Cycled(colori),
@@ -145,12 +153,30 @@ function makeChart(chVoVin::Union{Vector{<:Vector{<:SomatSIE.Channel}},Vector{<:
         #    axi.yticks = LinearTicks(10)
         #end
         #axi.yticks = LinearTicks(round(Int,10*ratio))
-        axi.yticks = WilkinsonTicks(round(Int,ratio*10); k_min = 3, k_max = round(Int,ratio*15),
-            granularity_weight = 1/2, #optimizes for close to k_ideal
-            simplicity_weight = 1/10, #optimizes for nice ranges / step sizes / including 0
-            coverage_weight = 1/10, #optimizes for minimizing white space
-            niceness_weight = 1/8, # optimizes for nice ranges (same as simplicity???)
-        )
+        #axi.yticks = WilkinsonTicks(round(Int,ratio*10); k_min = round(Int,ratio*8), k_max = round(Int,ratio*15))
+
+        myyticks = Makie.PlotUtils.optimize_ticks(datamin,datamax; 
+            k_min = 3, 
+            k_max = round(Int,ratio*12),
+            k_ideal = round(Int,ratio*8),
+            strict_span = false,
+            granularity_weight = 1/4,
+            simplicity_weight = 1/8,
+            coverage_weight = 1/2,
+            niceness_weight = 1/8,
+            )[1] #consider implementing extended wilkinsons to make sure this is actually done correctly cuz the workarounds are tiring
+
+        axi.yticks = myyticks
+
+        
+        range = datamax - datamin
+        tmin = minimum(myyticks)
+        tmax = maximum(myyticks)
+        ymin = minimum([datamin - range * 0.05;tmin])
+        ymax = maximum([datamax + range * 0.05;tmax])
+
+        ylims!(axi,(ymin,ymax))
+        
         axi.xticks = WilkinsonTicks(20; k_min = 15, k_max = 25,
                 granularity_weight = 1/2,
                 simplicity_weight = 1/6,

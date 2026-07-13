@@ -15,6 +15,7 @@ function CHInfo(chV::Vector{SomatSIE.Channel})
         timeunits = String[],
         eunits = String[],
         erange = Tuple{<:Real,<:Real}[],
+        connector = String[],
         )
 
     for ch in chV
@@ -38,6 +39,7 @@ function CHInfo(chV::Vector{SomatSIE.Channel})
             timeunits = ch.dims[1].units,
             eunits = ch.eunits,
             erange = erange,
+            connector = try ch.tags["somat:connector"] catch e "" end
             ))
     end
 
