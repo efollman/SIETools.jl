@@ -127,3 +127,28 @@ function render_table(ax, tbl)
 
     limits!(ax, 0, 1, 0, 1)
 end
+
+function plot_markers(F::Figure, MarkV::Vector{Float64}, textMarkV::Vector{String})::Figure
+    resize_to_layout!(F)
+
+    for e in F.content
+        if typeof(e) == Axis
+
+            markColor = :grey40
+
+            translate!(vlines!(e, MarkV, color=markColor, linestyle=:dash, linewidth=0.8), 0, 0, -0.4)
+
+            screen_pos = Makie.project.(e.scene, Point2f.(MarkV, 0))
+            screen_pos_x = []
+            for f2 in screen_pos
+                push!(screen_pos_x, f2[1])
+            end
+
+            pixel_height = e.scene.viewport[].widths[2]
+
+            translate!(text!(e, Point2f.(screen_pos_x .- 1, pixel_height-3); space=:pixel, text=textMarkV, rotation=0, fontsize=10, align=(:right, :top), color=markColor), 0, 0, -0.5)
+        end
+    end
+
+    return F
+end
