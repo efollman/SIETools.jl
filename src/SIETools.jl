@@ -59,6 +59,7 @@ export markExtract
 export CHInfo
 export moving_mean
 export modZ_max
+export plot_markers
 
 export tidySIE
 
