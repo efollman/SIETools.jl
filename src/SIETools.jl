@@ -56,6 +56,9 @@ include("fileTree.jl")
 
 export makeChart
 export markExtract
+export markerIndex
+export ch_window
+export si_convert!
 export CHInfo
 export moving_mean
 export modZ_max
