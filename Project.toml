@@ -17,7 +17,7 @@ CairoMakie = "0.15"
 Colors = "0.13"
 DataFrames = "1"
 Makie = "0.24"
-Reexport = "1.2.2"
+Reexport = "1.2"
 SomatSIE = "0.4"
 julia = "1.12"
 
